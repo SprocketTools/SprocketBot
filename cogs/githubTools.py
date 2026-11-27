@@ -381,8 +381,11 @@ class githubTools(commands.Cog):
                     await self.bot.sql.databaseExecuteDynamic(
                         f'''UPDATE imagecatalog SET approved = 'True' WHERE strippedname = $1''', values)
                     recipient = self.bot.get_user(int(decalInfo['ownerid']))
-                    await recipient.send(f'Your decal "{decalInfo["strippedname"]}" was approved!\nExpect the decal to appear on https://sprockettools.github.io in 3-5 minutes.')
-                    await ctx.send("## Approved!")
+                    try:
+                        await recipient.send(f'Your decal "{decalInfo["strippedname"]}" was approved!\nExpect the decal to appear on https://sprockettools.github.io in 3-5 minutes.')
+                        await ctx.send("## Approved!")
+                    except Exception as e:
+                        await ctx.send(f"## Approved!\nDM failed: {e}")
                     operatingRepo.index.add(imageCatalogFilepath)
                     operatingRepo.index.add(imageDisplayFilepath)
                 elif answer == "Override Category":
@@ -398,9 +401,12 @@ class githubTools(commands.Cog):
                     await self.bot.sql.databaseExecuteDynamic(
                         f'''UPDATE imagecatalog SET category = $1 WHERE strippedname = $2''', values)
                     recipient = self.bot.get_user(int(decalInfo['ownerid']))
-                    await recipient.send(
+                    try:
+                        await recipient.send(
                         f'Your {decalInfo["type"]} "{decalInfo["strippedname"]}" was approved!  \nNote: the category was changed to "{newCategory}.\nExpect the decal to appear on https://sprockettools.github.io in 3-5 minutes."')
-                    await ctx.send("## Approved! \n(with a category change)")
+                        await ctx.send("## Approved! \n(with a category change)")
+                    except Exception as e:
+                        await ctx.send(f"## Approved! \n(with a category change)\nDM failed: {e}")
                     operatingRepo.index.add(imageCatalogFilepath)
                     operatingRepo.index.add(imageDisplayFilepath)
                 elif answer == "Override Name":
@@ -422,9 +428,12 @@ class githubTools(commands.Cog):
                     await self.bot.sql.databaseExecuteDynamic(
                         f'''UPDATE imagecatalog SET name = $1 WHERE strippedname = $2''', values)
                     recipient = self.bot.get_user(int(decalInfo['ownerid']))
-                    await recipient.send(
+                    try:
+                        await recipient.send(
                         f'Your decal "{decalInfo["strippedname"]}" was approved!  \nNote: the image name was changed to "{newName}."\nExpect the decal to appear on https://sprockettools.github.io in 3-5 minutes.')
-                    await ctx.send("## Approved! \n(with a name change)")
+                        await ctx.send("## Approved! \n(with a name change)")
+                    except Exception as e:
+                        await ctx.send(f"## Approved! \n(with a name change)\nDM failed: {e}")
                     operatingRepo.index.add(imageCatalogFilepath)
                     operatingRepo.index.add(imageDisplayFilepath)
                 else:
@@ -434,9 +443,12 @@ class githubTools(commands.Cog):
                     recipient = self.bot.get_user(int(decalInfo['ownerid']))
                     os.remove(imageCatalogFilepath)
                     os.remove(imageDisplayFilepath)
-                    await recipient.send(
+                    try:
+                        await recipient.send(
                         f'Your {decalInfo["type"]} "{decalInfo["strippedname"]}" was not approved.  Reason: {answer}')
-                    await ctx.send(f"## Done!\nRejection letter was sent to <@{decalInfo['ownerid']}>")
+                        await ctx.send(f"## Done!\nRejection letter was sent to <@{decalInfo['ownerid']}>")
+                    except Exception as e:
+                        await ctx.send(f"## Rejected!\nDM failed: {e}")
         except Exception as e:
             await ctx.send(f"Looks like there are no more decals to approve!\n{e}")
             result = await githubTools.updateHTML(self, ctx)
