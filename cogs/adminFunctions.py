@@ -449,20 +449,6 @@ class adminFunctions(commands.Cog):
     #             await ctx.send(await self.bot.error.retrieveError(ctx))
     #             await ctx.send("It appears that your configuration is out of date and needs to be updated.  Use `-setup` to update your server settings.")
 
-    @commands.command(name="setSlowmode", description="Set a slowmode.")
-    async def setSlowmode(self, ctx: commands.Context, duration: int):
-        serverConfig = await adminFunctions.getServerConfig(ctx)
-        if str(serverConfig['botmanagerroleid']) not in str(ctx.author.roles):
-            if ctx.author.id == ctx.bot.ownerid:
-                await ctx.send("You do not have permission to perform this action.  Proceed forward and override this?")
-                answer = await ctx.bot.ui.getYesNoChoice(ctx)
-                if not answer:
-                    return
-            else:
-                return
-        await ctx.channel.edit(slowmode_delay = duration)
-        await ctx.send(f"Slowmode is now set to a {duration} second delay!\n\n{await self.bot.error.retrieveError(ctx)}")
-
     @commands.command(name="listMyServers", description="List all my servers.")
     async def listMyServers(self, ctx: commands.Context):
         i = 0

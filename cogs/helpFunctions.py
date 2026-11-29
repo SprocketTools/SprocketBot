@@ -64,6 +64,7 @@ class helpFunctions(commands.Cog):
         embed.add_field(name="\\ban", value="ban a user", inline=False)
         embed.add_field(name="manageAllRules", value="Manage the list of server rules", inline=False)
         embed.add_field(name="addRule", value="Add a server rule", inline=False)
+        embed.add_field(name="setSlowmode [number]", value="Set a custom slowmode value (in seconds) for a channel", inline=False)
         embed.set_thumbnail(url='https://sprockettools.github.io/SprocketToolsLogo.png')
         embed.set_footer(text=await self.bot.error.retrieveError(ctx))
         await ctx.send(embed=embed)
