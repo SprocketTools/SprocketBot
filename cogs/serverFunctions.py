@@ -539,14 +539,10 @@ class serverFunctions(commands.Cog):
     @commands.has_permissions(manage_channels=True)
     @commands.command(name="setSlowmode", description="Set a slowmode.")
     async def setSlowmode(self, ctx: commands.Context, duration: int):
-        serverConfig = await adminFunctions.getServerConfig(ctx)
-        if str(serverConfig['botmanagerroleid']) not in str(ctx.author.roles):
-            if ctx.author.id == ctx.bot.ownerid:
-                await ctx.send("You do not have permission to perform this action.  Proceed forward and override this?")
-                answer = await ctx.bot.ui.getYesNoChoice(ctx)
-                if not answer:
-                    return
-            else:
+        if ctx.author.id == ctx.bot.ownerid:
+            await ctx.send("You do not have permission to perform this action.  Proceed forward and override this?")
+            answer = await ctx.bot.ui.getYesNoChoice(ctx)
+            if not answer:
                 return
         await ctx.channel.edit(slowmode_delay = duration)
         await ctx.send(f"Slowmode is now set to a {duration} second delay!\n\n{await self.bot.error.retrieveError(ctx)}")
