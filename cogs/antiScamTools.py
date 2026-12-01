@@ -270,12 +270,21 @@ class antiScamFunctions(commands.Cog):
             channel = self.bot.get_channel(serverConfig['managerchannelid'])
 
             # Prepare Log Embed for Manager Channel
-            embed = discord.Embed(title=f"Action taken on a hacked account", color=discord.Color.dark_blue())
-            embed.set_footer(text=f"Action taken: {action}")
+            embed = discord.Embed(title=f"Suspected hacked account has been quarantined", description=f"{message.author.name} has been timed out; they have 5 minutes to prove a false positive in my DMs before any action is taken.", color=discord.Color.blurple())
+            embed.set_footer(text=f"Action to be taken: {action}")
             embed.add_field(name="Username", value=f"{message.author.name}", inline=False)
             embed.add_field(name="User ID", value=f"{message.author.id}", inline=False)
             for hash in hashes:
                 embed.add_field(name="Image hash", value=f"`{hash}`", inline=False)
+
+            # Notify Manager Channel
+            if channel:
+                await channel.send(embed=embed)
+                await channel.send(f'Message content:\n`{message.content}`', suppress_embeds=True)
+                if pingAction == "custom":
+                    await channel.send(f"<@&{serverConfig['flagpingid']}>")
+                elif pingAction != "nobody":
+                    await channel.send(f"@{serverConfig['flagping']}")
 
             if action == "kick":
                 # 1. Timeout immediately
@@ -363,12 +372,7 @@ class antiScamFunctions(commands.Cog):
 
             # Notify Manager Channel
             if channel:
-                await channel.send(embed=embed)
-                await channel.send(f'Message content:\n`{message.content}`', suppress_embeds=True)
-                if pingAction == "custom":
-                    await channel.send(f"<@&{serverConfig['flagpingid']}>")
-                elif pingAction != "nobody":
-                    await channel.send(f"@{serverConfig['flagping']}")
+                await channel.send(f"{message.author.name} failed verification.  Action taken: {action}")
 
         except Exception as e:
             print(f"Error in execute_punishment task: {e}")
