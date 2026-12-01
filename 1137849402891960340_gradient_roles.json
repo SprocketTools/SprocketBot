@@ -1,0 +1,234 @@
+{
+    "Server Bots": {
+        "name": "Server Bots",
+        "id": "1156499626858385419",
+        "style": "default",
+        "primary_hex": "N/A",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Campaign Developers": {
+        "name": "Campaign Developers",
+        "id": "1156381837187354787",
+        "style": "default",
+        "primary_hex": "N/A",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Campaign Administrator": {
+        "name": "Campaign Administrator",
+        "id": "1146382820156129300",
+        "style": "solid",
+        "primary_hex": "#2ecc71",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Sprocket Bot": {
+        "name": "Sprocket Bot",
+        "id": "1137851538774167653",
+        "style": "default",
+        "primary_hex": "N/A",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Sprocket Bot [Beta]": {
+        "name": "Sprocket Bot [Beta]",
+        "id": "1139196219688755365",
+        "style": "default",
+        "primary_hex": "N/A",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Campaign Manager": {
+        "name": "Campaign Manager",
+        "id": "1141147736360615988",
+        "style": "solid",
+        "primary_hex": "#30ca90",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Bot Developer": {
+        "name": "Bot Developer",
+        "id": "1277376284220981288",
+        "style": "solid",
+        "primary_hex": "#5ce7ff",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "When the impostor is sus": {
+        "name": "When the impostor is sus",
+        "id": "1219448135256903691",
+        "style": "solid",
+        "primary_hex": "#2ecc71",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Contributor": {
+        "name": "Contributor",
+        "id": "1277376186179125279",
+        "style": "solid",
+        "primary_hex": "#5a95ff",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "YAGPDB.xyz": {
+        "name": "YAGPDB.xyz",
+        "id": "1145276771860758601",
+        "style": "default",
+        "primary_hex": "N/A",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Server Booster": {
+        "name": "Server Booster",
+        "id": "1168447415251124234",
+        "style": "gradient",
+        "primary_hex": "#00ff00",
+        "secondary_hex": "#59ff59",
+        "tertiary_hex": "#59ff59"
+    },
+    "bugoslavia": {
+        "name": "bugoslavia",
+        "id": "1145274296558702593",
+        "style": "solid",
+        "primary_hex": "#f08e4f",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Bot Breaker": {
+        "name": "Bot Breaker",
+        "id": "1277389451370303529",
+        "style": "solid",
+        "primary_hex": "#4a74d2",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "aina-kiko": {
+        "name": "aina-kiko",
+        "id": "1145274152161386536",
+        "style": "solid",
+        "primary_hex": "#a4cfb0",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "argunshire": {
+        "name": "argunshire",
+        "id": "1145274228187340901",
+        "style": "solid",
+        "primary_hex": "#da7ed9",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "austrondian": {
+        "name": "austrondian",
+        "id": "1145274265323712552",
+        "style": "solid",
+        "primary_hex": "#8f94b4",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "ghania": {
+        "name": "ghania",
+        "id": "1145274331291730001",
+        "style": "solid",
+        "primary_hex": "#e4ff00",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "illustravit": {
+        "name": "illustravit",
+        "id": "1145274451232047105",
+        "style": "solid",
+        "primary_hex": "#abec77",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "landepunkt": {
+        "name": "landepunkt",
+        "id": "1145274499508473876",
+        "style": "solid",
+        "primary_hex": "#b45915",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "nunatuniq": {
+        "name": "nunatuniq",
+        "id": "1145274528042340464",
+        "style": "solid",
+        "primary_hex": "#498cd3",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "posterian": {
+        "name": "posterian",
+        "id": "1145274560397197352",
+        "style": "solid",
+        "primary_hex": "#ab6bff",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "shoisho": {
+        "name": "shoisho",
+        "id": "1145274593200848938",
+        "style": "solid",
+        "primary_hex": "#ff85c2",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "independent": {
+        "name": "independent",
+        "id": "1145273994556219422",
+        "style": "solid",
+        "primary_hex": "#94fcff",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "announcements": {
+        "name": "announcements",
+        "id": "1167437893191606393",
+        "style": "solid",
+        "primary_hex": "#e91e63",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "event organizer": {
+        "name": "event organizer",
+        "id": "1183391980231860294",
+        "style": "solid",
+        "primary_hex": "#bce0ff",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Member": {
+        "name": "Member",
+        "id": "1469937728996114455",
+        "style": "solid",
+        "primary_hex": "#ff3298",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Scamatsu": {
+        "name": "Scamatsu",
+        "id": "1498540981392248845",
+        "style": "default",
+        "primary_hex": "N/A",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "NavalBot": {
+        "name": "NavalBot",
+        "id": "1498990930949177386",
+        "style": "default",
+        "primary_hex": "N/A",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    },
+    "Flyout Bot": {
+        "name": "Flyout Bot",
+        "id": "1546861805966725204",
+        "style": "default",
+        "primary_hex": "N/A",
+        "secondary_hex": "N/A",
+        "tertiary_hex": "N/A"
+    }
+}

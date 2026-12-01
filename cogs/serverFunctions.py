@@ -1,5 +1,6 @@
 import asyncio
 import datetime as datetime
+import json
 import random
 import io
 from discord.ext import tasks
@@ -546,6 +547,55 @@ class serverFunctions(commands.Cog):
                 return
         await ctx.channel.edit(slowmode_delay = duration)
         await ctx.send(f"Slowmode is now set to a {duration} second delay!\n\n{await self.bot.error.retrieveError(ctx)}")
+
+    def int_to_hex(color_int):
+        if not color_int:
+            return None
+        return f"#{color_int:06x}"
+
+    @commands.has_permissions(manage_roles=True)
+    @commands.command(name="exportColors", description="Export a list of color gradients")
+    async def exportColors(self, ctx: commands.Context):
+        # Fetch raw role data directly from the API so gradient fields are always included
+        raw_roles = await self.bot.http.get_roles(ctx.guild.id)
+
+        # Sort from highest position to lowest to match Server Settings
+        raw_roles.sort(key=lambda r: r["position"], reverse=True)
+
+        roles_data = {}
+        for r in raw_roles:
+            if r["id"] == str(ctx.guild.id):  # Skip @everyone
+                continue
+
+            colors_obj = r.get("colors") or {}
+            primary = colors_obj.get("primary_color", r.get("color", 0))
+            secondary = colors_obj.get("secondary_color")
+            tertiary = colors_obj.get("tertiary_color")
+
+            # Determine the role style
+            if tertiary is not None:
+                style = "holographic"
+            elif secondary is not None:
+                style = "gradient"
+            elif primary != 0:
+                style = "solid"
+            else:
+                style = "default"
+
+            roles_data[r["name"]] = {
+                "name": r["name"],
+                "id": r["id"],
+                "style": style,
+                "primary_hex": (f"#{primary:06x}" if primary else "N/A"),
+                "secondary_hex": (f"#{secondary:06x}" if secondary else "N/A"),
+                "tertiary_hex": (f"#{secondary:06x}" if secondary else "N/A"),
+            }
+
+        filename = f"{ctx.guild.id}_gradient_roles.json"
+        with open(filename, "w", encoding="utf-8") as f:
+            json.dump(roles_data, f, indent=4)
+
+        await ctx.send("List of roles and applicable colors:", file=discord.File(filename))
 
     @commands.command()
     @commands.has_permissions(manage_expressions=True)
