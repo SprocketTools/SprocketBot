@@ -270,7 +270,7 @@ class antiScamFunctions(commands.Cog):
             channel = self.bot.get_channel(serverConfig['managerchannelid'])
 
             # Prepare Log Embed for Manager Channel
-            embed = discord.Embed(title=f"Suspected hacked account has been quarantined", description=f"{message.author.name} has been timed out; they have 5 minutes to prove a false positive in my DMs before any action is taken.", color=discord.Color.blurple())
+            embed = discord.Embed(title=f"Suspected hacked account has been quarantined", description=f"<@{message.author.id}> has been timed out; they have 5 minutes to prove a false positive in my DMs before any action is taken.", color=discord.Color.blurple())
             embed.set_footer(text=f"Action to be taken: {action}")
             embed.add_field(name="Username", value=f"{message.author.name}", inline=False)
             embed.add_field(name="User ID", value=f"{message.author.id}", inline=False)
@@ -333,6 +333,8 @@ class antiScamFunctions(commands.Cog):
                         active_punishments.discard(message.author.id)
 
                         await message.author.send(f"Record cleared and timeout removed.")
+                        if channel:
+                            await channel.send(f"<@{message.author.id}> - {message.author.name} passed verification.  Please investigate and inform the bot developer if this was a false positive.")
                         return  # Exit successfully
                     else:
                         raise Exception("Verification Failed")
@@ -372,7 +374,7 @@ class antiScamFunctions(commands.Cog):
 
             # Notify Manager Channel
             if channel:
-                await channel.send(f"{message.author.name} failed verification.  Action taken: {action}")
+                await channel.send(f"<@{message.author.id}> - {message.author.name} failed verification.  Action taken: {action}")
 
         except Exception as e:
             print(f"Error in execute_punishment task: {e}")
