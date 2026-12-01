@@ -588,7 +588,7 @@ class serverFunctions(commands.Cog):
                 "style": style,
                 "primary_hex": (f"#{primary:06x}" if primary else "N/A"),
                 "secondary_hex": (f"#{secondary:06x}" if secondary else "N/A"),
-                "tertiary_hex": (f"#{secondary:06x}" if secondary else "N/A"),
+                "tertiary_hex": (f"#{tertiary:06x}" if tertiary else "N/A"),
             }
 
         filename = f"{ctx.guild.id}_gradient_roles.json"
