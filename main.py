@@ -77,20 +77,23 @@ class Bot(commands.Bot):
             if ext in instanceConfig[f"botinfo"]["modules"]:
                 for item in self.cogslist[ext]: await self.load_extension(item)
         # sideloaded files
-        sideloadPath = os.path.join(config_base_path, "sideload", SQLsettings["database"])
-        custom_dir = Path(sideloadPath).resolve()
-        if str(custom_dir) not in sys.path:
-            sys.path.append(str(custom_dir))
+        try:
+            sideloadPath = os.path.join(config_base_path, "sideload", SQLsettings["database"])
+            custom_dir = Path(sideloadPath).resolve()
+            if str(custom_dir) not in sys.path:
+                sys.path.append(str(custom_dir))
 
-        print(f"Files found in sideloading directory: {os.listdir(sideloadPath)}")
-        for file in os.listdir(sideloadPath):
-            if not file.endswith(".py") or file.startswith("_"):
-                continue
+            print(f"Files found in sideloading directory: {os.listdir(sideloadPath)}")
+            for file in os.listdir(sideloadPath):
+                if not file.endswith(".py") or file.startswith("_"):
+                    continue
 
-            module_name = Path(file).stem
-            print(f"attempting to load {module_name}")
-            await self.load_extension(module_name)
-            print(f"{module_name} sideloaded.")
+                module_name = Path(file).stem
+                print(f"attempting to load {module_name}")
+                await self.load_extension(module_name)
+                print(f"{module_name} sideloaded.")
+        except Exception as e:
+            print(f"Skipping sideloading: {e}")
 
     async def monitor_shutdown_signal(self):
         # MODIFIED: Use the full path in the temp directory
