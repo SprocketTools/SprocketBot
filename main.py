@@ -1,4 +1,5 @@
 # main.py
+from pathlib import Path
 
 import asyncpg, datetime, sys, os
 import asyncio, signal
@@ -70,9 +71,26 @@ class Bot(commands.Bot):
         self.pool = await asyncpg.create_pool(**SQLsettings, command_timeout=20, max_inactive_connection_lifetime=60)
         self.sql = SQLtools(self.pool); self.ui = UItools(self); self.campaignTools = campaignTools(self); self.analyzer = blueprintAnalysisTools(self); self.error = errorTools(self); self.modules = instanceConfig[f"botinfo"]["modules"]; self.baseConfig = baseConfig; self.sql.settings = SQLsettings; self.configurationFilepath = configurationFilepath; self.operational = True
         # if updateGithub: cogsList.append("cogs.githubTools")
+
+        # regular files
         for ext in self.cogslist:
             if ext in instanceConfig[f"botinfo"]["modules"]:
                 for item in self.cogslist[ext]: await self.load_extension(item)
+        # sideloaded files
+        sideloadPath = os.path.join(config_base_path, "sideload", SQLsettings["database"])
+        custom_dir = Path(sideloadPath).resolve()
+        if str(custom_dir) not in sys.path:
+            sys.path.append(str(custom_dir))
+
+        print(f"Files found in sideloading directory: {os.listdir(sideloadPath)}")
+        for file in os.listdir(sideloadPath):
+            if not file.endswith(".py") or file.startswith("_"):
+                continue
+
+            module_name = Path(file).stem
+            print(f"attempting to load {module_name}")
+            await self.load_extension(module_name)
+            print(f"{module_name} sideloaded.")
 
     async def monitor_shutdown_signal(self):
         # MODIFIED: Use the full path in the temp directory
