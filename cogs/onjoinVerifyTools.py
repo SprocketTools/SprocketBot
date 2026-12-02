@@ -109,23 +109,28 @@ class VerificationCog(commands.Cog):
         if member.bot:
             return
 
-        serverData = await self.bot.sql.databaseFetchdictDynamic(
-            '''SELECT onjoinverify FROM serverconfig WHERE serverid = $1;''',
-            [member.guild.id]
-        )
-        if not serverData or serverData['onjoinverify'] == 'disabled':
-            return
+        try:
+            rows = await self.bot.sql.databaseFetchdictDynamic(
+                '''SELECT onjoinverify FROM serverconfig WHERE serverid = $1;''',
+                [member.guild.id]
+            )
+            if not rows or rows[0]['onjoinverify'] == 'disabled':
+                return
 
-        # Start or reset the 1-hour timer
-        await self.bot.sql.databaseExecuteDynamic(
-            '''
-            INSERT INTO pending_verifications (serverid, userid, expires_at)
-            VALUES ($1, $2, NOW() + INTERVAL '1 minute')
-            ON CONFLICT (serverid, userid)
-            DO UPDATE SET expires_at = EXCLUDED.expires_at;
-            ''',
-            [member.guild.id, member.id]
-        )
+            # Start or reset the timer
+            await self.bot.sql.databaseExecuteDynamic(
+                '''
+                INSERT INTO pending_verifications (serverid, userid, expires_at)
+                VALUES ($1, $2, NOW() + INTERVAL '1 minute')
+                ON CONFLICT (serverid, userid)
+                DO UPDATE SET expires_at = EXCLUDED.expires_at;
+                ''',
+                [member.guild.id, member.id]
+            )
+        except Exception as e:
+            logChannel = self.bot.get_channel(1152377925916688484)
+            if logChannel:
+                await logChannel.send(f"on_member_join failed: `{e}`")
 
     @tasks.loop(minutes=1)
     async def check_expired_verifications(self):
