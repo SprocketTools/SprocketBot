@@ -130,9 +130,7 @@ class VerificationCog(commands.Cog):
     @tasks.loop(minutes=1)
     async def check_expired_verifications(self):
         try:
-            expired = (await self.bot.sql.databaseFetchdictDynamic(
-                '''SELECT serverid, userid FROM pending_verifications WHERE expires_at <= NOW();'''
-            ))[0]
+            expired = (await self.bot.sql.databaseFetch('''SELECT serverid, userid FROM pending_verifications WHERE expires_at <= NOW();'''))[0]
             if not expired:
                 return
 
