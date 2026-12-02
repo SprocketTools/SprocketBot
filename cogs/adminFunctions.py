@@ -401,7 +401,8 @@ class adminFunctions(commands.Cog):
                               clickupkey VARCHAR,
                               jarviscooldown BIGINT,
                               jarvisburst BIGINT,
-                              allowconversations BOOL);''')  # Added musicroleid and banmessage
+                              allowconversations BOOL,
+                              onjoinverify VARCHAR);''')  # Added musicroleid and banmessage
         await self.bot.sql.databaseExecute(prompt)
         await ctx.send("Done!  Now go DM everyone that their config was reset...")
 

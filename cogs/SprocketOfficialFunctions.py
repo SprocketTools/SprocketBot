@@ -39,30 +39,30 @@ class SprocketOfficialFunctions(commands.Cog):
             file = await attachment.to_file()
             await channel.send(file=file, content="")
 
-    @commands.Cog.listener()
-    async def on_member_join(self, member: discord.Member):
-        print("Member joined")
-        await asyncio.sleep(60*60*2)
-        try:
-            #await asyncio.sleep(5)
-            guild = member.guild
-            if guild.id == 788349365466038283:
-                roles = member.roles
-                if "788490656087277628" not in str(member.roles):
-                    try:
-                        await member.send("You have been kicked from Sprocket Official for failing to agree to the rules within 2 hours.  You are welcome to rejoin and try again at https://discord.gg/sprocket")
-                    except Exception:
-                        pass
-                    await member.kick(reason="Did not claim member role in time.")
-            if guild.id == 1137849402891960340:
-                if "1469937728996114455" not in str(member.roles):
-                    try:
-                        await member.send("You have been kicked from Zheifu Testing for failing to agree to the rules.  You are welcome to rejoin and try again at https://discord.gg/697ufH4hDa")
-                    except Exception:
-                        pass
-                    await member.kick(reason="Did not claim member role in time.")
-        except Exception as E:
-            print(E)
+    # @commands.Cog.listener()
+    # async def on_member_join(self, member: discord.Member):
+    #     print("Member joined")
+    #     await asyncio.sleep(60*60*2)
+    #     try:
+    #         #await asyncio.sleep(5)
+    #         guild = member.guild
+    #         if guild.id == 788349365466038283:
+    #             roles = member.roles
+    #             if "788490656087277628" not in str(member.roles):
+    #                 try:
+    #                     await member.send("You have been kicked from Sprocket Official for failing to agree to the rules within 2 hours.  You are welcome to rejoin and try again at https://discord.gg/sprocket")
+    #                 except Exception:
+    #                     pass
+    #                 await member.kick(reason="Did not claim member role in time.")
+    #         if guild.id == 1137849402891960340:
+    #             if "1469937728996114455" not in str(member.roles):
+    #                 try:
+    #                     await member.send("You have been kicked from Zheifu Testing for failing to agree to the rules.  You are welcome to rejoin and try again at https://discord.gg/697ufH4hDa")
+    #                 except Exception:
+    #                     pass
+    #                 await member.kick(reason="Did not claim member role in time.")
+    #     except Exception as E:
+    #         print(E)
 
 
 

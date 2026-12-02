@@ -87,8 +87,6 @@ class serverFunctions(commands.Cog):
         except Exception as e:
             print(e)
 
-
-
     @commands.command(name="setupmoderationdatabase", description="Setup the moderation database")
     async def setupmoderationdatabase(self, ctx: commands.Context):
         if ctx.author.id != main.ownerID:
@@ -444,7 +442,7 @@ class serverFunctions(commands.Cog):
             await ctx.send("No server configuration detected!  Adding a default config...")
             data = await self._generate_best_guess_config(ctx.guild)
             await self.bot.sql.databaseExecuteDynamic(
-                '''INSERT INTO serverconfig VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21);''',
+                '''INSERT INTO serverconfig VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22);''',
                 list(data.values()))
             await ctx.send("Done!")
         serverData = await self.bot.sql.databaseFetchrowDynamic('''SELECT * FROM serverconfig WHERE serverid = $1;''',
@@ -465,6 +463,11 @@ class serverFunctions(commands.Cog):
         embed.add_field(name="Threshold of scam messages", value=serverData['flagthreshold'], inline=False)
         embed.add_field(name="Action taken on scammer", value=serverData['flagaction'], inline=False)
         embed.add_field(name="What to ping on scam action", value=f"@{serverData['flagping']}", inline=False)
+        if serverData['onjoinverify'] == "enabled" or serverData['onjoinverify'] == "disabled":
+            embed.add_field(name="Verify new users on join", value=f"{serverData['onjoinverify']}", inline=False)
+        else:
+            embed.add_field(name="Role to assign verified users", value=f"<@{serverData['onjoinverify']}>", inline=False)
+
         if serverData['flagping'] == "custom":
             embed.add_field(name="Role pinged on scam action", value=(f"<@&{serverData['flagpingid']}>"), inline=False)
         if "moderation" in ctx.bot.modules:
@@ -530,6 +533,7 @@ class serverFunctions(commands.Cog):
                 "jarviscooldown": 3600,
                 "jarvisburst": 4,
                 "allowconversations": True,
+                "onjoinverify": "None"
             }
             return config
         except Exception as E:
@@ -657,7 +661,7 @@ class serverFunctions(commands.Cog):
                 await ctx.send(f"No server configuration detected!  Error produced: {e}\nAdding a default config...")
                 data = await self._generate_best_guess_config(ctx.guild)
                 await self.bot.sql.databaseExecuteDynamic(
-                    '''INSERT INTO serverconfig VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21);''',
+                    '''INSERT INTO serverconfig VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22);''',
                     list(data.values()))
                 await ctx.send("Done!")
             except Exception as e:
@@ -689,7 +693,7 @@ class serverFunctions(commands.Cog):
             await ctx.send("What setting do you wish to modify?")
             inList = ["General channel", "Announcements channel", "Bot commands channel", "Server managers channel",
                       "Server booster role", "Bot manager role", "Toggle the fun module", "Scam message threshold", "Action taken on scammer",
-                      "Who to ping post-action", "Ban message"]
+                      "Who to ping post-action", "Ban message", "On-Join Verify"]
             if "ai" in ctx.bot.modules:
                 inList.extend(["Toggle AI Conversations", "Jarvis Cooldown", "Jarvis Burst"])
             if "extras" in ctx.bot.modules:
@@ -780,6 +784,16 @@ class serverFunctions(commands.Cog):
                                                         "What do you want your ban message to include?  Include ban appeals forms or other links in your reply if desired.")
                 await self.bot.sql.databaseExecuteDynamic(
                     f'''UPDATE serverconfig SET banmessage = $1 WHERE serverid = $2;''', [new_value, ctx.guild.id])
+            elif answer == "on-join verify":
+                await ctx.send("### Do you want new members to verify they are human when joining the server?\n\nVerification uses a timed puzzle in the bot's DMs, kicking accounts that don't respond within a generous timeframe.  This interaction is trivial for regular humans to clear, but filters out automated bots and DM scams.\nIt is highly recommended to enable this feature.")
+                yesno = await self.bot.ui.getButtonChoice(ctx, ["yes + grant role", "yes", "no"])
+                if yesno == "yes + grant role":
+                    new_value = await textTools.getRoleResponse(ctx,f"Reply with the role ID that you would like verified users to be assigned.\n-# Make sure that the bot has the `manage roles` permission, and that the bot outranks the provided role.")
+                    await self.bot.sql.databaseExecuteDynamic(f'''UPDATE serverconfig SET onjoinverify = $1 WHERE serverid = $2;''', [str(new_value), ctx.guild.id])
+                if yesno == "yes":
+                    await self.bot.sql.databaseExecuteDynamic(f'''UPDATE serverconfig SET onjoinverify = $1 WHERE serverid = $2;''', ["enabled", ctx.guild.id])
+                if yesno == "no":
+                    await self.bot.sql.databaseExecuteDynamic(f'''UPDATE serverconfig SET onjoinverify = $1 WHERE serverid = $2;''', ["disabled", ctx.guild.id])
             elif answer == "clickup integration":
                 new_value = await textTools.getResponse(ctx,
                                                         "What is the API key to your CLickUp setup?  Reply with a 0 to clear your key.",

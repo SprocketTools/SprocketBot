@@ -48,7 +48,7 @@ safe_mentions = discord.AllowedMentions(
 )
 cogsList = {}
     # A long list of almost everything.  
-cogsList["core"] = ["cogs.textTools", "cogs.adminFunctions", "cogs.errorFunctions", "cogs.antiScamTools", "cogs.channelFunctions"]
+cogsList["core"] = ["cogs.textTools", "cogs.adminFunctions", "cogs.errorFunctions", "cogs.antiScamTools", "cogs.channelFunctions", "cogs.onjoinVerifyTools"]
 cogsList["ai"] = ["cogs.aiAssistants"]
 cogsList["sprockettools"] = ["cogs.githubTools"]
 cogsList["moderation"] = ["cogs.serverFunctions"]
