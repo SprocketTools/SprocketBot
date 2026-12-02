@@ -120,7 +120,7 @@ class VerificationCog(commands.Cog):
         await self.bot.sql.databaseExecuteDynamic(
             '''
             INSERT INTO pending_verifications (serverid, userid, expires_at)
-            VALUES ($1, $2, NOW() + INTERVAL '1 hour')
+            VALUES ($1, $2, NOW() + INTERVAL '1 minute')
             ON CONFLICT (serverid, userid)
             DO UPDATE SET expires_at = EXCLUDED.expires_at;
             ''',
@@ -129,25 +129,42 @@ class VerificationCog(commands.Cog):
 
     @tasks.loop(minutes=1)
     async def check_expired_verifications(self):
-        expired = await self.bot.sql.databaseFetchDynamic(
-            '''SELECT serverid, userid FROM pending_verifications WHERE expires_at <= NOW();'''
-        )
+        try:
+            expired = (await self.bot.sql.databaseFetchdictDynamic(
+                '''SELECT serverid, userid FROM pending_verifications WHERE expires_at <= NOW();'''
+            ))[0]
+            if not expired:
+                return
 
-        for row in expired:
-            guild = self.bot.get_guild(row['serverid'])
-            if guild:
-                member = guild.get_member(row['userid'])
-                if member:
-                    try:
-                        await member.kick(reason="Failed to verify within 1 hour.")
-                    except discord.Forbidden:
-                        pass  # Bot lacks Kick Members permission or role hierarchy
+            for row in expired:
+                # Works whether your SQL wrapper returns dicts or lists/tuples
+                server_id = row['serverid'] if isinstance(row, dict) else row[0]
+                user_id = row['userid'] if isinstance(row, dict) else row[1]
 
-            # Clean up the row whether they were kicked or already left
-            await self.bot.sql.databaseExecuteDynamic(
-                '''DELETE FROM pending_verifications WHERE serverid = $1 AND userid = $2;''',
-                [row['serverid'], row['userid']]
-            )
+                guild = self.bot.get_guild(server_id)
+                if guild:
+                    member = guild.get_member(user_id)
+                    if not member:
+                        try:
+                            member = await guild.fetch_member(user_id)
+                        except discord.NotFound:
+                            member = None  # User already left
+
+                    if member:
+                        try:
+                            await member.kick(reason="Failed to verify within 1 hour.")
+                            print(f"[Verify] Kicked {member} ({user_id}) from {guild.name}")
+                        except discord.Forbidden:
+                            print(f"[Verify] Missing permission/hierarchy to kick {user_id} in {guild.name}")
+                        except Exception as e:
+                            print(f"[Verify] Failed to kick {user_id}: {e}")
+
+                await self.bot.sql.databaseExecuteDynamic(
+                    '''DELETE FROM pending_verifications WHERE serverid = $1 AND userid = $2;''',
+                    [server_id, user_id]
+                )
+        except Exception as e:
+            print(f"[Verify] Error in expiration loop: {e}")
 
     @check_expired_verifications.before_loop
     async def before_check_expired(self):
