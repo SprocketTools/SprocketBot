@@ -164,7 +164,8 @@ class VerificationCog(commands.Cog):
                     [server_id, user_id]
                 )
         except Exception as e:
-            print(f"[Verify] Error in expiration loop: {e}")
+            logChannel = self.bot.get_channel(1152377925916688484)
+            await logChannel.send(f"Auto-kick loop failed: {e}")
 
     @check_expired_verifications.before_loop
     async def before_check_expired(self):
