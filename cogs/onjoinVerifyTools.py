@@ -194,8 +194,8 @@ class VerificationCog(commands.Cog):
             await ctx.send(f"Failed to set up database table: `{e}`")
 
     @commands.command()
-    @commands.has_permissions(administrator=True)
-    async def setup_verify(self, ctx: commands.Context):
+    @commands.has_permissions(kick_members=True)
+    async def createVerifyPanel(self, ctx: commands.Context):
         embed = discord.Embed(
             title=f"Server Verification: {ctx.guild.name}",
             description=f"Click the button below within 1 hour to verify and gain access to {ctx.guild.name}!",
