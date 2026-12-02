@@ -121,7 +121,7 @@ class VerificationCog(commands.Cog):
             await self.bot.sql.databaseExecuteDynamic(
                 '''
                 INSERT INTO pending_verifications (serverid, userid, expires_at)
-                VALUES ($1, $2, NOW() + INTERVAL '1 minute')
+                VALUES ($1, $2, NOW() + INTERVAL '1 hour')
                 ON CONFLICT (serverid, userid)
                 DO UPDATE SET expires_at = EXCLUDED.expires_at;
                 ''',
