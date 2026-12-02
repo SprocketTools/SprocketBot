@@ -154,13 +154,16 @@ class VerificationCog(commands.Cog):
                             member = None  # User already left
 
                     if member:
-                        try:
-                            await member.kick(reason="Failed to verify within 1 hour.")
-                            print(f"[Verify] Kicked {member} ({user_id}) from {guild.name}")
-                        except discord.Forbidden:
-                            print(f"[Verify] Missing permission/hierarchy to kick {user_id} in {guild.name}")
-                        except Exception as e:
-                            print(f"[Verify] Failed to kick {user_id}: {e}")
+                        if len(member.roles) > 1:
+                            pass
+                        else:
+                            try:
+                                await member.kick(reason="Failed to verify within 1 hour.")
+                                print(f"[Verify] Kicked {member} ({user_id}) from {guild.name}")
+                            except discord.Forbidden:
+                                print(f"[Verify] Missing permission/hierarchy to kick {user_id} in {guild.name}")
+                            except Exception as e:
+                                print(f"[Verify] Failed to kick {user_id}: {e}")
 
                 await self.bot.sql.databaseExecuteDynamic(
                     '''DELETE FROM pending_verifications WHERE serverid = $1 AND userid = $2;''',
@@ -173,6 +176,19 @@ class VerificationCog(commands.Cog):
     @check_expired_verifications.before_loop
     async def before_check_expired(self):
         await self.bot.wait_until_ready()
+        try:
+            await self.bot.sql.databaseExecuteDynamic(
+                '''
+                UPDATE pending_verifications
+                SET expires_at = NOW() + INTERVAL '30 minutes'
+                WHERE expires_at < NOW() + INTERVAL '30 minutes';
+                ''',
+                []
+            )
+        except Exception as e:
+            logChannel = self.bot.get_channel(1152377925916688484)
+            if logChannel:
+                await logChannel.send(f"Failed to extend pending timers on startup: `{e}`")
 
     @commands.command()
     @commands.is_owner()
