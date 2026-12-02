@@ -466,7 +466,7 @@ class serverFunctions(commands.Cog):
         if serverData['onjoinverify'] == "enabled" or serverData['onjoinverify'] == "disabled":
             embed.add_field(name="Verify new users on join", value=f"{serverData['onjoinverify']}", inline=False)
         else:
-            embed.add_field(name="Role to assign verified users", value=f"<@{serverData['onjoinverify']}>", inline=False)
+            embed.add_field(name="Role to assign verified users", value=f"<@&{serverData['onjoinverify']}>", inline=False)
 
         if serverData['flagping'] == "custom":
             embed.add_field(name="Role pinged on scam action", value=(f"<@&{serverData['flagpingid']}>"), inline=False)
