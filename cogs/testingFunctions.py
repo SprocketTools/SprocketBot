@@ -316,7 +316,7 @@ class testingFunctions(commands.Cog):
             for m in msgs:
                 ts = m.created_at.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
                 content = m.content or "<no text>"
-                lines.append(f"[{ts}] from {m.author}:\n {content}\n\n")
+                lines.append(f"{m.author} at {ts}:\n {content}\n\n")
                 for att in m.attachments:
                     lines.append(f"  Attachment: {att.filename} -> {att.url}")
 
