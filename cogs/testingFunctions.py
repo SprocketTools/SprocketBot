@@ -1,6 +1,7 @@
 import io
 import json
-from datetime import datetime
+import re
+from datetime import datetime, timezone
 import discord
 import discord
 from discord.ext import commands
@@ -282,6 +283,47 @@ class testingFunctions(commands.Cog):
         # 5. Send
         file = self.create_plot_buffer(fig)
         await ctx.send(file=file)
+
+
+
+    @commands.command(name="dumplog")
+    @commands.is_owner()
+    async def dumplog(self, ctx: commands.Context, message_link: str, limit: int = 500) -> None:
+        LINK_RE = re.compile(r"^https?://(?:ptb\.|canary\.)?discord\.com/channels/(\d+|@me)/(\d+)/(\d+)/?$")
+        match = LINK_RE.match(message_link.strip())
+        if not match:
+            await ctx.reply("Invalid message link.", mention_author=False)
+            return
+
+        _, channel_id, start_id = map(lambda v: int(v) if v.isdigit() else v, match.groups())
+        if not isinstance(channel_id, int) or not isinstance(start_id, int):
+            await ctx.reply("DM message links are not supported here.", mention_author=False)
+            return
+
+        channel = self.bot.get_channel(channel_id) or await self.bot.fetch_channel(channel_id)
+        if not isinstance(channel, (discord.TextChannel, discord.Thread, discord.VoiceChannel)):
+            await ctx.reply("Unsupported channel type.", mention_author=False)
+            return
+
+        limit = max(1, min(limit, 5000))
+        async with ctx.typing():
+            start_msg = await channel.fetch_message(start_id)
+            msgs = [start_msg]
+            async for m in channel.history(limit=limit, after=discord.Object(id=start_id), oldest_first=True):
+                msgs.append(m)
+
+            lines = []
+            for m in msgs:
+                ts = m.created_at.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+                content = m.content or "<no text>"
+                lines.append(f"[{ts}] from {m.author}:\n {content}\n\n")
+                for att in m.attachments:
+                    lines.append(f"  Attachment: {att.filename} -> {att.url}")
+
+            header = f"Channel: #{getattr(channel, 'name', channel.id)} | Start ID: {start_id} | Count: {len(msgs)}\n" + (
+                        "-" * 60) + "\n"
+            buf = io.BytesIO((header + "\n".join(lines) + "\n").encode("utf-8"))
+            await ctx.reply(file=discord.File(buf, filename=f"log_{channel.id}_{start_id}.txt"), mention_author=False)
 
     @commands.command(name="getNames", description="testing some stuff")
     async def getNames(self, ctx: commands.Context, *, input:str):
