@@ -128,6 +128,7 @@ class githubTools(commands.Cog):
 
     @commands.command(name="submitDecal", description="Submit a decal to the SprocketTools website", extras={'category': 'utility'})
     async def submitDecal(self, ctx):
+        any_auto_approved = False
         imageCategoryListTemp = imageCategoryList.copy()
         if ctx.author.id != 712509599135301673:
             imageCategoryListTemp.remove("Featured")
@@ -230,10 +231,15 @@ class githubTools(commands.Cog):
                         await self.bot.sql.databaseExecuteDynamic(
                             f'''INSERT INTO imagecatalog (name, tags, strippedname, approved, ownername, ownerid, category, type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);''',
                             values)
-                        await ctx.send(f"`{strippedname}`, named as **{name}**, has been auto-approved.")
+                        await ctx.send(f"`{strippedname}`, named as **{name}**, has been added to the catalog!  Give it about 5 minutes to appear on the website.")
                         channel = self.bot.get_channel(1152377925916688484)
-                        await channel.send(f"<@{main.ownerID}>\n**{name}** has been submitted by <@{ctx.author.id}> and has been added to the catalog!")
-                        await channel.send(file=attachment.url)
+                        await channel.send(f"**{name}** has been submitted by <@{ctx.author.id}> and has been added to the catalog!")
+                        await channel.send(attachment.url)
+                        operatingRepo.index.add(imageCatalogFilepath)
+                        operatingRepo.index.add(imageDisplayFilepath)
+                        any_auto_approved = True
+        if any_auto_approved:
+            await githubTools.updateHTML(self, ctx)
 
     @commands.command(name="fixInvalidDecalFilenames",
                       description="Automatically finds and fixes decal filenames with invalid characters (e.g., colons).")
