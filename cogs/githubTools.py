@@ -207,8 +207,12 @@ class githubTools(commands.Cog):
                     # byte_io.seek(0)
                     # file = discord.File(byte_io, filename=f'edited_image.png')
                     # await ctx.send(file=file)
-
-                    output_status = await self.bot.ai.get_response(prompt=f"Analyze the attached image named {name} to see if it contains any inappropriate, racist, or pro-nazi symbolism.  Reply with EXACTLY the word 'halt' if it does.  Reply with 'go' otherwise.", attachments=attachment, mode='gemma')
+                    try:
+                        await ctx.send(f"Starting image inspection...")
+                        output_status = await self.bot.ai.get_response(prompt=f"Analyze the attached image named {name} to see if it contains any inappropriate, racist, or pro-nazi symbolism.  Reply with EXACTLY the word 'halt' if it does.  Reply with 'go' otherwise.", attachments=attachment, mode='gemma')
+                    except Exception as e:
+                        await ctx.send(f"Inspection failed:```{e}```")
+                        output_status = 'halt'
                     if output_status == 'halt':
                         values = [name, tags, strippedname, 'Pending', str(self.bot.get_user(ctx.author.id)), ctx.author.id,
                                   category, itemType]
