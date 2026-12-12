@@ -209,7 +209,7 @@ class githubTools(commands.Cog):
                     # await ctx.send(file=file)
                     try:
                         await ctx.send(f"Starting image inspection...")
-                        output_status = await self.bot.AI.get_response(prompt=f"Analyze the attached image named {name} to see if it contains any inappropriate, racist, or pro-nazi symbolism.  Reply with EXACTLY the word 'halt' if it does.  Reply with 'go' otherwise.", attachments=attachment, mode='gemma')
+                        output_status = await self.bot.AI.get_response(prompt=f"Analyze the attached image named {name} to see if it contains any inappropriate, racist, or pro-nazi symbolism.  Reply with EXACTLY the word 'halt' if it does.  Reply with 'go' otherwise.", attachments=[attachment], mode='gemma')
                     except Exception as e:
                         await ctx.send(f"Inspection failed:```{e}```")
                         output_status = 'halt'
