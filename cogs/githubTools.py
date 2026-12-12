@@ -208,15 +208,28 @@ class githubTools(commands.Cog):
                     # file = discord.File(byte_io, filename=f'edited_image.png')
                     # await ctx.send(file=file)
 
-                    values = [name, tags, strippedname, 'Pending', str(self.bot.get_user(ctx.author.id)), ctx.author.id,
-                              category, itemType]
-                    await self.bot.sql.databaseExecuteDynamic(
-                        f'''INSERT INTO imagecatalog (name, tags, strippedname, approved, ownername, ownerid, category, type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);''',
-                        values)
-                    await ctx.send(f"`{strippedname}`, named as **{name}**, has been sent off for approval!")
-                    channel = self.bot.get_channel(1152377925916688484)
-                    await channel.send(
-                        f"<@{main.ownerID}>\n**{name}** has been submitted by <@{ctx.author.id}> and is waiting for approval!")
+                    output_status = await self.bot.ai.get_response(prompt=f"Analyze the attached image named {name} to see if it contains any inappropriate, racist, or pro-nazi symbolism.  Reply with EXACTLY the word 'halt' if it does.  Reply with 'go' otherwise.", attachments=attachment, mode='gemma')
+                    if output_status == 'halt':
+                        values = [name, tags, strippedname, 'Pending', str(self.bot.get_user(ctx.author.id)), ctx.author.id,
+                                  category, itemType]
+                        await self.bot.sql.databaseExecuteDynamic(
+                            f'''INSERT INTO imagecatalog (name, tags, strippedname, approved, ownername, ownerid, category, type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);''',
+                            values)
+                        await ctx.send(f"`{strippedname}`, named as **{name}**, has been sent off for approval!")
+                        channel = self.bot.get_channel(1152377925916688484)
+                        await channel.send(
+                            f"<@{main.ownerID}>\n**{name}** has been submitted by <@{ctx.author.id}> and is waiting for approval!")
+                    else:
+                        values = [name, tags, strippedname, 'True', str(self.bot.get_user(ctx.author.id)),
+                                  ctx.author.id,
+                                  category, itemType]
+                        await self.bot.sql.databaseExecuteDynamic(
+                            f'''INSERT INTO imagecatalog (name, tags, strippedname, approved, ownername, ownerid, category, type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);''',
+                            values)
+                        await ctx.send(f"`{strippedname}`, named as **{name}**, has been auto-approved.")
+                        channel = self.bot.get_channel(1152377925916688484)
+                        await channel.send(f"<@{main.ownerID}>\n**{name}** has been submitted by <@{ctx.author.id}> and has been added to the catalog!")
+                        await channel.send(file=attachment.url)
 
     @commands.command(name="fixInvalidDecalFilenames",
                       description="Automatically finds and fixes decal filenames with invalid characters (e.g., colons).")
