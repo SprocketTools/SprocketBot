@@ -147,6 +147,13 @@ async def dispatch_message(bot, channel, content=None, ctx=None, **kwargs):
         # Standard channel send path
         if files:
             kwargs["files"] = files
+
+            # Preserve hybrid/slash command interactions and ephemeral=True
+        if ctx is not None and channel.id == ctx.channel.id:
+            return await commands.Context.send(ctx, content=content, **kwargs)
+
+            # Messageable.send() never accepts ephemeral
+        kwargs.pop("ephemeral", None)
         return await _original_send(channel, content=content, **kwargs)
 
     except Exception as e:
