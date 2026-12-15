@@ -38,6 +38,8 @@ def patch_channel_send(bot):
 async def dispatch_message(bot, channel, content=None, ctx=None, **kwargs):
     """Shared sender used by both ctx.send() and the scheduled message loop."""
     try:
+        if isinstance(channel, (discord.User, discord.Member)):
+            channel = channel.dm_channel or await channel.create_dm()
         # 1. Resolve [imp] immediately so it works even if scheduled for later
         author = kwargs.pop("author", ctx.author if ctx else None)
         if kwargs.get("webhook") in ("[imp]", "imp") and author is not None:
@@ -104,6 +106,9 @@ async def dispatch_message(bot, channel, content=None, ctx=None, **kwargs):
                 content = content.replace("[error]", await bot.error.retrieveError(target))
 
         # Webhook path
+        if isinstance(channel, discord.DMChannel):
+            webhook_key = None
+            webhook_override = None
         if webhook_key or webhook_override:
             if webhook_override:
                 username_out = webhook_override["name"]
