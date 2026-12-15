@@ -235,8 +235,16 @@ class serverFunctions(commands.Cog):
         else:
             ban_str = "Never"
 
+        points_since = 0
+        points_since_str = ""
+        if ban_str != "Never":
+            for rule in data:
+                if rule['timestamp'] > last_ban_timestamp and rule['timestamp'] > cutoff_365:
+                    points_since += int(rule["points"])
+            points_since_str = f"\nPoints (since last ban, within 365d): {points_since}"
+
         await ctx.send(
-            f'Note logged for **{user.name}**.\n\nTotal points: {points_total}\nLast Ban: {ban_str}\nPoints (365d): {points_365}')
+            f"Note logged for **{user.name}**.\n\nReason: {reason}\n\n------------------\n\nPoints (total): {points_total}\nPoints (365d): {points_365}{points_since_str}\nLast Ban: {ban_str}")
 
     @note.error
     async def note_error(self, ctx, error):
