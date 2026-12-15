@@ -199,7 +199,8 @@ class antiScamFunctions(commands.Cog):
                     userStrikes[message.author.id] = userStrikes.get(message.author.id, 0) + 2
 
                 flag_threshold = int(serverConfig['flagthreshold'])
-
+                if is_staff:
+                    flag_threshold += 5
                 # --- LOGGING ---
                 if logChannel:
                     color = discord.Color.blurple()
