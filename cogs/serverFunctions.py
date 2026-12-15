@@ -244,7 +244,7 @@ class serverFunctions(commands.Cog):
             points_since_str = f"\nPoints (since last ban, within 365d): {points_since}"
 
         await ctx.send(
-            f"Note logged for **{user.name}**.\n\nReason: {reason}\n\n------------------\n\nPoints (total): {points_total}\nPoints (365d): {points_365}{points_since_str}\nLast Ban: {ban_str}")
+            f"Note logged for **{user.name}**.\n\nReason: {reason}\n\nPoints (total): {points_total}\nPoints (365d): {points_365}{points_since_str}\nLast Ban: {ban_str}")
 
     @note.error
     async def note_error(self, ctx, error):
@@ -319,7 +319,7 @@ class serverFunctions(commands.Cog):
             points_since_str = f"\nPoints (since last ban, within 365d): {points_since}"
 
         await ctx.send(
-            f"Warning issued to **{user.name}**.\n\nReason: {reason}\n\n------------------\n\nPoints (total): {points_total}\nPoints (365d): {points_365}{points_since_str}\nLast Ban: {ban_str}")
+            f"Warning issued to **{user.name}**.\n\nReason: {reason}\n\nPoints (total): {points_total}\nPoints (365d): {points_365}{points_since_str}\nLast Ban: {ban_str}")
 
     @warn.error
     async def warn_error(self, ctx, error):
