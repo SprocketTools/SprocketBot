@@ -2,7 +2,7 @@
 from pathlib import Path
 
 import asyncpg, datetime, sys, os
-import asyncio, signal
+import asyncio
 import platform
 import tempfile # ADDED
 
@@ -15,6 +15,7 @@ from tools.campaignTools import campaignTools
 from tools.blueprintAnalysisTools import blueprintAnalysisTools
 import discord, configparser, nest_asyncio
 from discord.ext import commands
+from utils.messageTools import messageTools, patch_channel_send
 
 # ... (config loading is unchanged) ...
 nest_asyncio.apply()
@@ -59,7 +60,6 @@ cogsList["extras"] = ["cogs.registerFunctions", "cogs.inviteTracker", "cogs.test
 
 
 class Bot(commands.Bot):
-    # ... (__init__ and setup_hook are unchanged) ...
     def __init__(self, ai_wrapper: AITools):
         super().__init__(command_prefix=commands.when_mentioned_or(prefix), help_command=None, intents=intents, case_insensitive=True, allowed_mentions=safe_mentions)
         self.cogslist = cogsList; self.baseConfig = baseConfig; self.ownerid = ownerID; self.configurationFilepath = configurationFilepath
@@ -67,7 +67,13 @@ class Bot(commands.Bot):
         self.modules = instanceConfig[f"botinfo"]["modules"]
         self.AI = ai_wrapper; self.sql: SQLtools = None; self.ui: UItools = None
         self.pool: asyncpg.Pool = None; self.campaignTools: campaignTools = None; self.error: errorTools = None; self.analyzer = None; self.operational = True
+
+    # custom ctx.send and ctx.reply hookin
+    async def get_context(self, origin, /, *, cls=None):
+        return await super().get_context(origin, cls=cls or messageTools)
+
     async def setup_hook(self):
+        patch_channel_send(self)
         self.pool = await asyncpg.create_pool(**SQLsettings, command_timeout=20, max_inactive_connection_lifetime=60)
         self.sql = SQLtools(self.pool); self.ui = UItools(self); self.campaignTools = campaignTools(self); self.analyzer = blueprintAnalysisTools(self); self.error = errorTools(self); self.modules = instanceConfig[f"botinfo"]["modules"]; self.baseConfig = baseConfig; self.sql.settings = SQLsettings; self.configurationFilepath = configurationFilepath; self.operational = True
         # if updateGithub: cogsList.append("cogs.githubTools")

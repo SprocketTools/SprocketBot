@@ -10,6 +10,11 @@ from discord import Webhook
 import aiohttp
 from discord.ext import commands
 import main
+import json
+import discord
+from datetime import datetime, timezone
+from discord.ext import commands, tasks
+from utils.messageTools import dispatch_message
 
 promptResponses = {}
 
@@ -32,96 +37,146 @@ class timedMessageTools(commands.Cog):
         self.startup = True
         self.updateFrequency = 300
         self.startupdelay = 150
+        self.check_scheduled_messages.start()
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        print("setup hook")
-        data = await self.bot.sql.databaseFetchdict('''SELECT id, ownerid, channelid, content, webhookid, EXTRACT(EPOCH FROM (time - CURRENT_TIMESTAMP)) as extract FROM timedmessages;''') # WHERE time > CURRENT_TIMESTAMP
-        if not data:
-            print("No timed messages to restore.")
-        else:
-            tasks = []
-            for message_data in data:
-                print(f"task: {message_data['id']}")
-                tasks.append(self.sendScheduledMessage(message_data))
-            if tasks:
-                await asyncio.gather(*tasks)
+    def cog_unload(self):
+        self.check_scheduled_messages.cancel()
 
-    async def sendScheduledMessage(self, data):
-        """
-        Handles messages scheduled for a specific time/date.
-        """
-        # --- SAFETY GUARD ---
-        # If the timestamp is < 2 (Interaction-based), ignore it here.
-        # This prevents the bot from spamming interaction replies on startup.
-        extract_val = float(data.get('extract', 0))
-        if extract_val < -1000000:  # Interaction messages will have a huge negative extract
+    @tasks.loop(seconds=15)
+    async def check_scheduled_messages(self):
+        now = int(datetime.now(timezone.utc).timestamp())
+
+        rows = await self.bot.sql.databaseFetchdictDynamic(
+            "DELETE FROM scheduled_messages WHERE send_at <= $1 RETURNING *;",
+            [now]
+        )
+
+        # SQLtools returns the Exception object if a query fails
+        if not isinstance(rows, list):
             return
 
-        # Wait for the scheduled time
-        delay_secs = max(int(extract_val), 0)
-        await asyncio.sleep(delay_secs)
+        for row in rows:
+            channel = self.bot.get_channel(row["channel_id"])
+            if channel is None:
+                try:
+                    channel = await self.bot.fetch_channel(row["channel_id"])
+                except discord.HTTPException:
+                    continue
 
-        try:
-            # 1. Resolve Channel and Target User
-            channel = None
-            if int(data['channelid']) > 0:
-                channel = await self.bot.fetch_channel(int(data['channelid']))
+            try:
+                kwargs = json.loads(row["kwargs_json"]) if row["kwargs_json"] else {}
+            except json.JSONDecodeError:
+                kwargs = {}
 
-            # In time-based messages, ownerid is the person we are 'targeting'
-            target_user = await self.bot.fetch_user(int(data['ownerid']))
-
-            if channel and target_user:
-                # 2. Check for jumpscare tag
-                if "[jumpscare]" in data['content'].lower():
-                    await self.bot.ui.generate_jumpscare(None, memberin=target_user, channelin=channel)
-
-                # 3. Otherwise, send as a normal message
-                else:
-                    if "[jarvis]" in data['content'].lower():
-                        webhook = None
-                        try:
-                            webhook = await channel.create_webhook(name=f"J.A.R.V.I.S.")
-                            await webhook.send(
-                                content=data['content'].replace("[jarvis]", "").replace("[sc]", ""),
-                                username="J.A.R.V.I.S.",
-                                avatar_url="https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/bf/JARVIS.png/revision/latest?cb=20230923172229"
-                            )
-                        except discord.Forbidden:
-                            print("Failed to send embed - permissions blocked")
-                        except Exception as e:
-                            print(f"Failed to send: {e}")
-                        finally:
-                            # Clean up: delete the webhook immediately after sending the message
-                            await webhook.delete()
-
-                    elif "[sc]" in data['content'].lower():
-                        webhook = None
-                        try:
-                            webhook = await channel.create_webhook(name=f"Sprocket Chan")
-                            await webhook.send(
-                                content=data['content'].replace("[jarvis]", "").replace("[sc]", ""),
-                                username="Sprocket Chan",
-                                avatar_url="https://cdn.discordapp.com/attachments/1142053423370481747/1487790115345535036/image.png"
-                            )
-                        except discord.Forbidden:
-                            print("Failed to send embed - permissions blocked")
-                        except Exception as e:
-                            print(f"Failed to send: {e}")
-                        finally:
-                            # Clean up: delete the webhook immediately after sending the message
-                            await webhook.delete()
-                    else:
-                        await channel.send("aa" + data['content'])
-
-            # 4. Cleanup
-            await self.bot.sql.databaseExecuteDynamic(
-                '''DELETE FROM timedmessages WHERE id = $1;''',
-                [data['id']]
+            await dispatch_message(
+                self.bot,
+                channel,
+                content=row["content"],
+                **kwargs
             )
 
-        except Exception as e:
-            print(f"[ERROR] Scheduled Task ID {data.get('id')} failed: {e}")
+    @check_scheduled_messages.before_loop
+    async def before_check_scheduled_messages(self):
+        await self.bot.wait_until_ready()
+        await self.bot.sql.databaseExecute("""
+            CREATE TABLE IF NOT EXISTS scheduled_messages (
+                id SERIAL PRIMARY KEY,
+                channel_id BIGINT NOT NULL,
+                content TEXT,
+                kwargs_json TEXT NOT NULL,
+                send_at BIGINT NOT NULL
+            );
+        """)
+
+    # @commands.Cog.listener()
+    # async def on_ready(self):
+    #     print("setup hook")
+    #     data = await self.bot.sql.databaseFetchdict('''SELECT id, ownerid, channelid, content, webhookid, EXTRACT(EPOCH FROM (time - CURRENT_TIMESTAMP)) as extract FROM timedmessages;''') # WHERE time > CURRENT_TIMESTAMP
+    #     if not data:
+    #         print("No timed messages to restore.")
+    #     else:
+    #         tasks = []
+    #         for message_data in data:
+    #             print(f"task: {message_data['id']}")
+    #             tasks.append(self.sendScheduledMessage(message_data))
+    #         if tasks:
+    #             await asyncio.gather(*tasks)
+    #
+    # async def sendScheduledMessage(self, data):
+    #     """
+    #     Handles messages scheduled for a specific time/date.
+    #     """
+    #     # --- SAFETY GUARD ---
+    #     # If the timestamp is < 2 (Interaction-based), ignore it here.
+    #     # This prevents the bot from spamming interaction replies on startup.
+    #     extract_val = float(data.get('extract', 0))
+    #     if extract_val < -1000000:  # Interaction messages will have a huge negative extract
+    #         return
+    #
+    #     # Wait for the scheduled time
+    #     delay_secs = max(int(extract_val), 0)
+    #     await asyncio.sleep(delay_secs)
+    #
+    #     try:
+    #         # 1. Resolve Channel and Target User
+    #         channel = None
+    #         if int(data['channelid']) > 0:
+    #             channel = await self.bot.fetch_channel(int(data['channelid']))
+    #
+    #         # In time-based messages, ownerid is the person we are 'targeting'
+    #         target_user = await self.bot.fetch_user(int(data['ownerid']))
+    #
+    #         if channel and target_user:
+    #             # 2. Check for jumpscare tag
+    #             if "[jumpscare]" in data['content'].lower():
+    #                 await self.bot.ui.generate_jumpscare(None, memberin=target_user, channelin=channel)
+    #
+    #             # 3. Otherwise, send as a normal message
+    #             else:
+    #                 if "[jarvis]" in data['content'].lower():
+    #                     webhook = None
+    #                     try:
+    #                         webhook = await channel.create_webhook(name=f"J.A.R.V.I.S.")
+    #                         await webhook.send(
+    #                             content=data['content'].replace("[jarvis]", "").replace("[sc]", ""),
+    #                             username="J.A.R.V.I.S.",
+    #                             avatar_url="https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/bf/JARVIS.png/revision/latest?cb=20230923172229"
+    #                         )
+    #                     except discord.Forbidden:
+    #                         print("Failed to send embed - permissions blocked")
+    #                     except Exception as e:
+    #                         print(f"Failed to send: {e}")
+    #                     finally:
+    #                         # Clean up: delete the webhook immediately after sending the message
+    #                         await webhook.delete()
+    #
+    #                 elif "[sc]" in data['content'].lower():
+    #                     webhook = None
+    #                     try:
+    #                         webhook = await channel.create_webhook(name=f"Sprocket Chan")
+    #                         await webhook.send(
+    #                             content=data['content'].replace("[jarvis]", "").replace("[sc]", ""),
+    #                             username="Sprocket Chan",
+    #                             avatar_url="https://cdn.discordapp.com/attachments/1142053423370481747/1487790115345535036/image.png"
+    #                         )
+    #                     except discord.Forbidden:
+    #                         print("Failed to send embed - permissions blocked")
+    #                     except Exception as e:
+    #                         print(f"Failed to send: {e}")
+    #                     finally:
+    #                         # Clean up: delete the webhook immediately after sending the message
+    #                         await webhook.delete()
+    #                 else:
+    #                     await channel.send(data['content'])
+    #
+    #         # 4. Cleanup
+    #         await self.bot.sql.databaseExecuteDynamic(
+    #             '''DELETE FROM timedmessages WHERE id = $1;''',
+    #             [data['id']]
+    #         )
+    #
+    #     except Exception as e:
+    #         print(f"[ERROR] Scheduled Task ID {data.get('id')} failed: {e}")
 
     @commands.Cog.listener()
     async def on_message(self, message):
@@ -252,26 +307,17 @@ class timedMessageTools(commands.Cog):
         await ctx.send("Dropped any that match.")
 
     @commands.command(name="scheduleMessage", description="generate a key that can be used to initiate a campaign")
+    @commands.has_permissions(manage_messages=True)
     async def scheduleMessage(self, ctx: commands.Context):
-        if ctx.author.id not in [686640777505669141, 712509599135301673]:
-            return
-        await ctx.send("Is this a webhook?")
-        type = await ctx.bot.ui.getButtonChoice(ctx, ["Yes", "No", "Both"])
-        channelDest = 0
-        webhookDest = "n/a"
-        if type != "Yes":
-            channelDest = await textTools.getChannelResponse(ctx, "What channel is the message going to?")
-        if type != "No":
-            webhookDest = await textTools.getResponse(ctx, "What is the webhook you are sending to?", action="raw")
-        time_stamp = str(await textTools.getResponse(ctx, "When do you want the message to send?  Reply with a timestamp generated at https://r.3v.fi/discord-timestamps/ (any type is fine)")).split(":")[1]
-        print(time_stamp)
-        content = await textTools.getResponse(ctx, "What do you want the message contents to contain?", "raw")
-        id = time_stamp+str(int(random.random()*10000))
-        await self.bot.sql.databaseExecuteDynamic('''INSERT INTO timedmessages VALUES($1, $2, $3, $4, TO_TIMESTAMP($5), $6);''',[id, ctx.author.id, channelDest, content, int(time_stamp), webhookDest])
-        await ctx.send(f"## Message queued!\nYour ID is: {id}")
-        await self.sendScheduledMessage({'id': id, 'ownerid': ctx.author.id, 'channelid': channelDest, 'content': content, 'extract': int(time_stamp)-time.time(), 'webhookid': webhookDest})
-
-        print(await self.bot.sql.databaseFetchdict('''SELECT * FROM timedmessages;'''))
+        try:
+            content_out = await self.bot.ui.getResponse(ctx, prompt="Type out your message you wish to send.")
+            channel_out = await self.bot.ui.getChannelResponse(ctx, prompt="Reply with the channel you wish to send to.")
+            webhook = await self.bot.ui.getButtonChoiceReturnID(ctx, [["Direct from Sprocket Bot", None], ["J.A.R.V.I.S.", "jarvis"], ["Sprocket Chan 2026", "sc"], ["Sprocket Chan 2025", "sc2"], ["Sprocket Chan 2024", "sc1"], ["YAGPDB", "yag"], ["Dyno", "dyno"], ["Make a clone of you", "imp"]])
+            timestamp = (await self.bot.ui.getResponse(ctx, prompt="When do you want to send the message?  Reply with a timestamp from https://r.3v.fi/discord-timestamps")).split(":")[1]
+            await (self.bot.get_channel(channel_out)).send(content_out, webhook=webhook, schedule_for=timestamp)
+            await ctx.send("Scheduled!")
+        except Exception as e:
+            await ctx.send(f"Error: `{type(e).__name__}: {e}`\n`channel_out` type: `{type(channel_out)}`")
 
     @commands.is_owner()
     @commands.command(name="scheduleBatchReply",description="Queue a sequence of replies triggered by user interaction.")

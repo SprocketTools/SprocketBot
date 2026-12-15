@@ -16,6 +16,9 @@ from PIL import Image
 from discord.ext import commands
 from typing import Literal, Union
 import re
+
+
+
 #import demjson3
 
 
@@ -287,6 +290,29 @@ class UItools:
             if result != "Next page":
                 return result
             page += 1
+
+    async def getChannelResponse(self, ctx: commands.Context, prompt):
+        while True:
+            messageSend = await ctx.send(prompt)
+            def check(m: discord.Message):
+                return m.author.id == ctx.author.id and m.channel.id == ctx.channel.id
+            msg = await ctx.bot.wait_for('message', check=check, timeout=900)
+            if msg.content.lower() == "cancel":
+                await ctx.bot.error.sendError(ctx)
+                raise ValueError("User termination")
+            try:
+                if str(msg.channel_mentions) == '[]':
+                    if "https://discord.com/channels/" in msg.content:
+                        return int(msg.content.split("/")[-2])
+                    elif "<#" in msg.content:
+                        return int(msg.content.strip("<").strip("#").strip(">"))
+                    else:
+                        raise ValueError("User termination")
+                return int(msg.channel_mentions[0].id)
+            except Exception:
+                await messageSend.delete()
+                await msg.delete()
+                await ctx.send("Invalid input.  Try again by mentioning the channel using `<#123456789>` syntax, or paste its link.")
 
     async def getDate(self, ctx: commands.Context, prompt: str) -> datetime.datetime:
         view = DateSelectorView(ctx)

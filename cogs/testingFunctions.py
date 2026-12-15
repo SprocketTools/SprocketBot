@@ -119,7 +119,7 @@ class testingFunctions(commands.Cog):
 
     @commands.command(name="testcommand67", description="testing some stuff")
     async def testcommand67(self, ctx: commands.Context):
-        await ctx.send(await ctx.bot.AI.get_response(f"Explain why choosing the letter {await ctx.bot.ui.getChoiceFromList(ctx, ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'], 'choose')} was a good idea"))
+        await ctx.send("Hi chat", auto_delete=True)
 
     @commands.command(name="testcommand3", description="testing some stuff")
     async def testcommand3(self, ctx: commands.Context):
@@ -332,6 +332,8 @@ class testingFunctions(commands.Cog):
         for ID in IDlist:
             out = out + ctx.guild.get_member(int(ID)).display_name + "\n"
         await ctx.reply(out)
+
+
 
     def create_plot_buffer(self, figure):
         """Helper to convert a matplotlib figure to a discord File object in memory"""

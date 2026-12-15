@@ -6,7 +6,7 @@ import json, requests
 import random, asyncio, datetime
 from PIL import Image
 import imagehash
-from discord import Webhook
+from discord import Webhook, Forbidden
 import aiohttp
 from pathlib import Path
 import type_hints
@@ -49,7 +49,7 @@ class antiScamFunctions(commands.Cog):
             current_phash = imagehash.phash(img)
             Path(f"./{hash_folder}{os.sep}{current_phash}").touch(exist_ok=True)
             imglist = imglist + ("\n" + str(current_phash))
-            logChannel = self.bot.get_channel(1152377925916688484)
+            logChannel = self.bot.get_channel(1277386106144555070)
             await logChannel.send(f"`{current_phash}` has been registered by {ctx.author.mention}!", file=await attachment.to_file())
         await ctx.send(f"Registered the following hashes:`{imglist}`!")
         if len(ctx.message.attachments) == 1:
@@ -134,7 +134,7 @@ class antiScamFunctions(commands.Cog):
             if message.author.id in active_punishments:
                 try:
                     await message.delete()
-                except:
+                except Exception as e:
                     pass
                 return
 
@@ -185,9 +185,9 @@ class antiScamFunctions(commands.Cog):
                 userStrikes[message.author.id] = userStrikes.get(message.author.id, 0) + bonus
 
             if ((contentMatch or hashesMatch) and timestampMatch and (not channelidMatch) and not is_whitelisted and not contentMismatch) or (hashlist_trip):
-                print(f"Match detected for {message.author}")
 
-                logChannel = self.bot.get_channel(1152377925916688484)
+                logChannel = self.bot.get_channel(1277386106144555070)
+                await logChannel.send(f"Log for message match:{oldPacket}\n\n{userPacket}"[:1900])
                 to_delete[message.author.id].append(message)
                 to_delete[message.author.id].append(oldPacket["msg"])
 
@@ -300,8 +300,10 @@ class antiScamFunctions(commands.Cog):
                 for msg in to_delete.get(message.author.id, []):
                     try:
                         await msg.delete()
-                    except Exception:
-                        pass
+                    except discord.Forbidden:
+                        await self.bot.get_channel(serverConfig['managerchannelid']).send(f"Error: failed to delete suspected scam message in {message.channel.mention}.  Please make sure {self.bot.user.name} has permissions to delete messages here.")
+                    except Exception as e:
+                        await logChannel.send(f"Error: failed to delete suspected scam message in {message.channel.mention} in {message.guild.name}.\n{e}")
 
                 # 3. Verification Process
                 try:
@@ -368,8 +370,12 @@ class antiScamFunctions(commands.Cog):
                 for msg in to_delete.get(message.author.id, []):
                     try:
                         await msg.delete()
-                    except Exception:
-                        pass
+                    except discord.Forbidden:
+                        await self.bot.get_channel(serverConfig['managerchannelid']).send(
+                            f"Error: failed to delete suspected scam message in {message.channel.mention}.  Please make sure {self.bot.user.name} has permissions to delete messages here.")
+                    except Exception as e:
+                        await logChannel.send(
+                            f"Error: failed to delete suspected scam message in {message.channel.mention} in {message.guild.name}.\n{e}")
 
                 active_punishments.discard(message.author.id)
 
