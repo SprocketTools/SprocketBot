@@ -63,6 +63,7 @@ class helpFunctions(commands.Cog):
         embed.add_field(name="\\warnings", value="show a user's warnings", inline=False)
         embed.add_field(name="\\ban", value="ban a user", inline=False)
         embed.add_field(name="manageAllRules", value="Manage the list of server rules", inline=False)
+        embed.add_field(name="scheduleMessage", value="Schedule a message to post somewhere",inline=False)
         embed.add_field(name="addRule", value="Add a server rule", inline=False)
         embed.add_field(name="setSlowmode [number]", value="Set a custom slowmode value (in seconds) for a channel", inline=False)
         embed.add_field(name="createVerifyPanel", value="Post a timed member verification panel into the channel", inline=False)

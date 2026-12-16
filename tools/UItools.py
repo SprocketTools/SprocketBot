@@ -305,14 +305,15 @@ class UItools:
                     if "https://discord.com/channels/" in msg.content:
                         return int(msg.content.split("/")[-2])
                     elif "<#" in msg.content:
-                        return int(msg.content.strip("<").strip("#").strip(">"))
+                        return await ctx.bot.get_channel(int(msg.content.strip("<").strip("#").strip(">")))
                     else:
                         raise ValueError("User termination")
-                return int(msg.channel_mentions[0].id)
+                return ctx.bot.get_channel(int(msg.channel_mentions[0].id))
             except Exception:
                 await messageSend.delete()
                 await msg.delete()
                 await ctx.send("Invalid input.  Try again by mentioning the channel using `<#123456789>` syntax, or paste its link.")
+
 
     async def getDate(self, ctx: commands.Context, prompt: str) -> datetime.datetime:
         view = DateSelectorView(ctx)
