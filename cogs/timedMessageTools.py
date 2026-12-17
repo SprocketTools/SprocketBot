@@ -314,9 +314,9 @@ class timedMessageTools(commands.Cog):
             channel_out = await self.bot.ui.getChannelResponse(ctx, prompt="Reply with the channel you wish to send to.")
             if channel_out.guild.id != ctx.guild.id and ctx.author.id != self.bot.owner_id:
                 return await self.bot.error.sendError(ctx)
-            webhook = await self.bot.ui.getButtonChoiceReturnID(ctx, [["Direct from Sprocket Bot", None], ["J.A.R.V.I.S.", "jarvis"], ["Sprocket Chan 2026", "sc"], ["Sprocket Chan 2025", "sc2"], ["YAGPDB", "yag"], ["Dyno", "dyno"]])
+            webhook = await self.bot.ui.getButtonChoiceReturnID(ctx, [["Direct from Sprocket Bot", None], ["J.A.R.V.I.S.", "jarvis"], ["Sprocket Chan 2026", "sc"], ["Sprocket Chan 2025", "sc2"], ["YAGPDB", "yag"], ["Dyno", "dyno"], ["Unknown", "nobody"]])
             timestamp = (await self.bot.ui.getResponse(ctx, prompt="When do you want to send the message?  Reply with a timestamp from https://r.3v.fi/discord-timestamps")).split(":")[1]
-            await (self.bot.get_channel(channel_out)).send(content_out, webhook=webhook, schedule_for=timestamp)
+            await channel_out.send(content_out, webhook=webhook, schedule_for=timestamp)
             await ctx.send("Scheduled!")
         except Exception as e:
             await ctx.send(f"Error: `{type(e).__name__}: {e}`\n`channel_out` type: `{type(channel_out)}`")
