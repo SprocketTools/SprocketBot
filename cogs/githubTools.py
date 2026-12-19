@@ -1027,11 +1027,15 @@ class githubTools(commands.Cog):
             outfile.write(HTMLdoccontribute)
         operatingRepo.index.add(saveDirectory)
         decaljson = await self.bot.sql.databaseFetchdictDynamic(f'''SELECT * FROM imagecatalog WHERE category = ANY($1);''', [imageCategoryList])
+        for row in decaljson:
+            row["ownerid"] = str(row["ownerid"])
         jsonsavedirectory = f'{GithubDirectory}{OSslashLine}DecalCatalog.json'
         with open(jsonsavedirectory, "w", encoding="utf-8") as file:
             json.dump(decaljson, file, indent=4)
         operatingRepo.index.add(jsonsavedirectory)
         paintjson = await self.bot.sql.databaseFetchdictDynamic(f'''SELECT * FROM imagecatalog WHERE category = ANY($1);''', [paintCategoryList])
+        for row in paintjson:
+            row["ownerid"] = str(row["ownerid"])
         jsonsavedirectory = f'{GithubDirectory}{OSslashLine}PaintCatalog.json'
         with open(jsonsavedirectory, "w", encoding="utf-8") as file:
             json.dump(paintjson, file, indent=4)
