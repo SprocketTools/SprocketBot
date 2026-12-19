@@ -56,7 +56,7 @@ cogsList["moderation"] = ["cogs.serverFunctions"]
 cogsList["sprocket"] = ["cogs.SprocketOfficialFunctions","cogs.blueprintFunctions", "cogs.blueprintFunctions2", "cogs.contestFunctions", "cogs.helpFunctions"]
 cogsList["campaigns"] = ["cogs.campaignMapsFunctions", "cogs.campaignInfoFunctions", "cogs.campaignTransactionFunctions", "cogs.campaignRegisterFunctions", "cogs.campaignUpdateFunctions", "cogs.campaignFinanceFunctions", "cogs.campaignResearchFunctions", "cogs.campaignFactoryFunctions", "cogs.campaignManageFunctions"]
 cogsList["utilities"] = ["cogs.VCfunctions", "cogs.imageFunctions", "cogs.autoResponderFunctions", "cogs.timedMessageTools", "cogs.starboardFunctions", "cogs.roleColorTools"]
-cogsList["extras"] = ["cogs.registerFunctions", "cogs.inviteTracker", "cogs.testingFunctions", "cogs.contestAnonFunctions", "cogs.flyoutTools", "cogs.trollFunctions", "cogs.clickupFunctions", "cogs.observatoryFunctions"]
+cogsList["extras"] = ["cogs.registerFunctions", "cogs.inviteTracker", "cogs.testingFunctions", "cogs.contestAnonFunctions", "cogs.flyoutTools", "cogs.trollFunctions", "cogs.clickupFunctions", "cogs.observatoryFunctions", "cogs.web_link_test"]
 
 
 class Bot(commands.Bot):
@@ -67,6 +67,8 @@ class Bot(commands.Bot):
         self.modules = instanceConfig[f"botinfo"]["modules"]
         self.AI = ai_wrapper; self.sql: SQLtools = None; self.ui: UItools = None
         self.pool: asyncpg.Pool = None; self.campaignTools: campaignTools = None; self.error: errorTools = None; self.analyzer = None; self.operational = True
+        self.supaurl = None
+        self.supakey = None
 
     # custom ctx.send and ctx.reply hookin
     async def get_context(self, origin, /, *, cls=None):
@@ -76,6 +78,8 @@ class Bot(commands.Bot):
         patch_channel_send(self)
         self.pool = await asyncpg.create_pool(**SQLsettings, command_timeout=20, max_inactive_connection_lifetime=60)
         self.sql = SQLtools(self.pool); self.ui = UItools(self); self.campaignTools = campaignTools(self); self.analyzer = blueprintAnalysisTools(self); self.error = errorTools(self); self.modules = instanceConfig[f"botinfo"]["modules"]; self.baseConfig = baseConfig; self.sql.settings = SQLsettings; self.configurationFilepath = configurationFilepath; self.operational = True
+        self.supaurl = baseConfig["settings"]["supabase_url"]
+        self.supakey = baseConfig["settings"]["supabase_service_key"]
         # if updateGithub: cogsList.append("cogs.githubTools")
 
         # regular files
