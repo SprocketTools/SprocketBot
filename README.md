@@ -41,6 +41,7 @@ Setting up your own bot to run will require filling in data for the `configurati
 ### Financiers
 troglodyteriker
 
+MrChips 
 
 ### Key Contributors
 
